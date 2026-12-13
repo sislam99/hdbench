@@ -1,7 +1,7 @@
 """Per-cell-type TF activity from a patient's Chromium Flex lanes (10x CRC atlas, GSE280318).
 
-python scripts/sc_reference_generic.py <patient e.g. P1CRC> <folder with *_<patient>_*.h5> <SingleCell_MetaData.csv.gz> <out.csv>
-Barcode suffixes in the 10x metadata differ per lane; each lane is matched to the suffix with most overlap.
+Usage:
+    python scripts/sc_reference_generic.py <patient e.g. P1CRC> <folder with *_<patient>_*.h5> <SingleCell_MetaData.csv.gz> <out.csv>
 """
 import glob
 import sys

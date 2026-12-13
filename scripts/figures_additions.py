@@ -1,6 +1,7 @@
 """Figures for the three pre-submission analyses: depth downsampling, BANKSY baseline, bootstrap intervals.
 
-python scripts/figures_additions.py <out dir>
+Usage:
+    python scripts/figures_additions.py <out dir>
 """
 import os
 import sys

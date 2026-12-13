@@ -1,15 +1,4 @@
-"""Reference-based evaluation against 10x's own annotation of the CRC slide (P2CRC).
-
-Reference (10XGenomics/HumanColonCancer_VisiumHD, MetaData/):
-  P2CRC_Metadata.parquet  per 8 um bin: RCTD deconvolution vs the matched Chromium Flex
-                          atlas (DeconvolutionClass / DeconvolutionLabel1), tumour periphery
-                          ('Tumor', '50 micron', 'Tissue'), unsupervised clusters.
-  SingleCell_MetaData.csv.gz  Level2 -> Level1 cell-type map.
-
-Everything is evaluated on the SAME set of reference 8 um bins for every arm: each bin takes
-the value / label of the nearest unit centroid (cells, 8 um grid, metaspots alike), so arms
-with different unit counts are compared on identical sample points.
-"""
+"""Reference-based evaluation against 10x's own annotation of the CRC slide (P2CRC)."""
 from __future__ import annotations
 
 import numpy as np
@@ -96,9 +85,7 @@ def tf_auroc(tf_values: pd.DataFrame, labels: np.ndarray, min_pos: int = 20) -> 
 
 def tf_celltype_accuracy(tf_values: np.ndarray, labels: np.ndarray, groups: np.ndarray | None = None,
                          seed: int = 0) -> float:
-    """Balanced accuracy of predicting the reference cell type from TF activities alone
-    (standardised scores, multinomial logistic regression, 5-fold CV; spatial blocks as
-    groups when given, so neighbouring sample points never sit in train and test)."""
+    """Balanced accuracy of predicting the reference cell type from TF activities alone."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import GroupKFold, StratifiedKFold, cross_val_predict
     from sklearn.metrics import balanced_accuracy_score
@@ -119,8 +106,7 @@ def tf_celltype_accuracy(tf_values: np.ndarray, labels: np.ndarray, groups: np.n
 # matched single-cell reference (TF activity per cell type in Chromium Flex)
 # ----------------------------------------------------------------------------
 def sc_marker_tfs(sc_prof: pd.DataFrame, n: int = 3, min_cells_types=None) -> dict:
-    """Top-n TFs per cell type by specificity in the scRNA reference: mean ULM t in the type minus
-    the maximum over all other types (data-driven alternative to EXPECTED_TFS)."""
+    """Top-n TFs per cell type by specificity in the scRNA reference."""
     out = {}
     for t in sc_prof.columns:
         other = sc_prof.drop(columns=t).max(axis=1)
@@ -130,8 +116,7 @@ def sc_marker_tfs(sc_prof: pd.DataFrame, n: int = 3, min_cells_types=None) -> di
 
 def tf_sc_concordance(tf_values: pd.DataFrame, labels: np.ndarray, sc_prof: pd.DataFrame, n_top: int = 100,
                       min_n: int = 20) -> float:
-    """Median over the n_top most cell-type-variable TFs (in scRNA) of the Pearson r, across cell
-    types, between spatial mean TF activity per reference type and the scRNA mean per type."""
+    """Median Pearson r between spatial and scRNA mean TF activity per cell type, over the n_top most variable TFs."""
     ok = pd.notna(labels)
     lab = pd.Series(labels[ok]).astype(str).to_numpy()
     vc = pd.Series(lab).value_counts()

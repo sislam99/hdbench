@@ -1,6 +1,7 @@
-"""Cross-patient replication (whole slides): P2 (pathologist truth) vs P1 (RCTD-compartment truth).
+"""Cross-patient replication (whole slides): P2 (pathologist reference) vs P1 (RCTD-compartment reference).
 
-python scripts/figures_patients.py <out dir> P2=<slide_eval dir> P1=<slide_eval dir> [P5=...]
+Usage:
+    python scripts/figures_patients.py <out dir> P2=<slide_eval dir> P1=<slide_eval dir> [P5=...]
 """
 import sys
 from pathlib import Path

@@ -1,12 +1,7 @@
 """Segmentation accuracy against SPATCH's hand-drawn cells (five 500 x 500 um H&E fields).
 
-python scripts/segmentation_vs_manual.py <wholeslide config> <data dir with manual_tiles_in_HE.json + manual_segmentation/>
-
-For each manual field, the whole-slide tile whose H&E crop contains it is found, and three
-segmentations are compared with the manual objects on the same 0.5 um/px grid:
-  StarDist nuclei (shared by all arms), ENACT nuclei + 4 um, Bin2cell cells (2 um bins, expanded + GEX).
-Objects are matched one-to-one (greedy, highest IoU first); precision / recall / F1 at IoU >= 0.5 and 0.3,
-mean IoU of matched pairs, and median object area are reported -> <workdir>/slide_eval/segmentation_vs_manual.csv
+Usage:
+    python scripts/segmentation_vs_manual.py <wholeslide config> <data dir with manual_tiles_in_HE.json + manual_segmentation/>
 """
 import json
 import sys

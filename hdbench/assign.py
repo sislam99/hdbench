@@ -1,26 +1,4 @@
-"""ENACT-style bin -> cell assignment, implemented on rasterised cell labels.
-
-Why raster instead of Shapely polygons?  ENACT intersects 2 um bin squares with
-StarDist polygons.  Here each 2 um bin is sampled on an `n_sub x n_sub` sub-grid
-and the fraction of sub-points falling in each cell label approximates the
-bin-cell intersection area (n_sub=4 on a 0.5 um/px label image is pixel exact).
-This is vectorisable over millions of bins, needs no Shapely and re-uses the
-label image Bin2cell already produced, so both arms share ONE segmentation and
-differ only in how bins are assigned.  Cross-check against the official package
-(`backend="official"`) on at least one region before trusting absolute numbers.
-
-Assignment rules
-----------------
-naive               bins overlapping exactly 1 cell go 100% to it; shared bins dropped
-weighted_by_area    + shared bins split by intersection area (per bin, sums to 1)
-weighted_by_gene    + shared bins split PER GENE in proportion to each cell's naive count
-                      of that gene (area split where no information)           [*]
-weighted_by_cluster + shared bins split PER GENE in proportion to the mean
-                      expression of that gene in the cell's cluster             [*]
-
-[*] Reconstructed from the ENACT paper/README names; the paper's Supplement S1
-    is the authority. Verify against the official implementation.
-"""
+"""ENACT-style bin -> cell assignment, implemented on rasterised cell labels."""
 from __future__ import annotations
 
 import numpy as np
@@ -36,11 +14,7 @@ METHODS = ("naive", "weighted_by_area", "weighted_by_gene", "weighted_by_cluster
 # sampling bins on the label image
 # ----------------------------------------------------------------------------
 def fit_bin_affine(array_col, array_row, xy, max_resid_bins: float = 0.25) -> np.ndarray:
-    """Least-squares affine map [col,row,1] -> xy-pixels. Returns B (3x2).
-
-    Handles rotation / shear between the capture array and the image, and any
-    x/y ordering of `xy`.  Raises if the fit is poor (wrong coordinate key).
-    """
+    """Least-squares affine map [col,row,1] -> xy-pixels. Returns B (3x2)."""
     n = len(array_col)
     A = np.column_stack([np.asarray(array_col, float), np.asarray(array_row, float), np.ones(n)])
     xy = np.asarray(xy, float)
@@ -57,11 +31,7 @@ def fit_bin_affine(array_col, array_row, xy, max_resid_bins: float = 0.25) -> np
 
 
 def sample_bins(adata, sampler, n_sub: int = 3, spatial_key: str = "spatial_cropped_150_buffer") -> np.ndarray:
-    """Label ids at n_sub^2 points inside every bin -> int array (n_bins, n_sub^2).
-
-    `sampler(adata, xy) -> int labels` maps pixel coordinates (same frame as
-    `spatial_key`) to label ids, 0 = background.
-    """
+    """Label ids at n_sub^2 points inside every bin -> int array (n_bins, n_sub^2)."""
     B = fit_bin_affine(adata.obs["array_col"].to_numpy(), adata.obs["array_row"].to_numpy(), adata.obsm[spatial_key])
     base = np.asarray(adata.obsm[spatial_key], float)
     offs = (np.arange(n_sub) + 0.5) / n_sub - 0.5  # sub-point centres in bin units
@@ -74,8 +44,7 @@ def sample_bins(adata, sampler, n_sub: int = 3, spatial_key: str = "spatial_crop
 
 
 def array_label_sampler(label_img: np.ndarray, scale: float = 1.0):
-    """Sampler for an in-memory label image (xy order = [col,row]); used in tests
-    and for custom segmentations."""
+    """Sampler for an in-memory label image (xy order = [col,row]); used in tests and for custom segmentations."""
     H, W = label_img.shape
 
     def _s(adata, xy):
@@ -123,12 +92,7 @@ def _lookup(keys_sorted: np.ndarray, vals_sorted: np.ndarray, q: np.ndarray) -> 
 
 
 def _per_gene_shared(Xs, ov_s, ref, G, mode, chunk=200_000):
-    """Shared-bin contribution (cells x genes) with gene-specific weights.
-
-    ref: sparse (cells x G) 'naive counts' for mode='gene'; tuple
-         (profiles [K+1 x G], cell_cluster [cells]) for mode='cluster'
-         (row K of profiles is all-zero = cells without any unique bin).
-    """
+    """Shared-bin contribution (cells x genes) with gene-specific weights."""
     C = ov_s.shape[1]
     ov = ov_s.tocsr()
     out_r, out_c, out_v = [], [], []
@@ -173,8 +137,6 @@ def assign_bins_to_cells(
     """Aggregate bin counts X (bins x genes) into cells.
 
     Returns (counts csr [cells x genes] float32, info dict).
-    Count conservation: for every non-naive method the output sum equals the
-    sum over all bins that touch >=1 cell; for naive it equals the unique bins.
     """
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")

@@ -1,8 +1,7 @@
 """hdbench - Visium HD: bins -> cells -> metaspots -> TF activity / spatial domains.
 
-Heavy dependencies (anndata, bin2cell, igraph, decoupler) are imported lazily inside
-the functions that need them, so `import hdbench` is cheap and the array-level
-cores can be used/tested without them.
+Usage:
+    hdbench - Visium HD: bins -> cells -> metaspots -> TF activity / spatial domains.
 """
 __version__ = "0.2.0"
 

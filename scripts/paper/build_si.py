@@ -1,6 +1,7 @@
 """Assemble the Supplementary Information: ordered figures with captions + one Excel workbook of tables.
 
-python scripts/paper/build_si.py
+Usage:
+    python scripts/paper/build_si.py
 """
 import os
 import re
@@ -49,10 +50,10 @@ for i, (f, supp) in enumerate(ORDER, 1):
     dst = SI / f"Figure_S{i:02d}.png"; shutil.copy(f, dst)
     cap = CAP.get(f.name, "").replace("**Supplementary Figure |", f"**Figure S{i} |").replace("**Figure |", f"**Figure S{i} |")
     lines.append(f"## Figure S{i} (supports main {supp})\n\n![]({dst.name})\n\n{cap}\n")
-if "--captions" in sys.argv:   # since 12 Dec 2026 the legends are edited in the SI document and paper/SI/Supplementary_Figures.md is exported from it
+if "--captions" in sys.argv:
     (SI / "Supplementary_Figures.md").write_text("\n".join(lines))
 
-if "--tables" not in sys.argv:   # tables were renumbered by hand on 8 Dec 2026 (see paper/SI_old_numbering); rebuild them only on request
+if "--tables" not in sys.argv:
     sys.exit(0)
 # ------------------------------------------------------------------ tables
 T = {}

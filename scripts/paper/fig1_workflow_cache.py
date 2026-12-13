@@ -1,4 +1,4 @@
-"""Cache the small real-data crops used in the Fig. 1b workflow thumbnails (CRC P2, tumor_boundary window, ENACT +4 um)."""
+"""Cache the small real-data crops used in the Fig. 1b workflow thumbnails."""
 import sys
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from style import RUNS  # noqa: E402
 
 W = RUNS / "windows/tumor_boundary"
 OUT = RUNS / "additions/fig1_workflow_cache.npz"
-X0, Y0, WX, WY = 1760, 1800, 120, 120          # he.tiff px (0.5 um/px): 60 x 60 um; field chosen (scan) where gamma5 visibly merges gamma2 metaspots
+X0, Y0, WX, WY = 1760, 1800, 120, 120          # he.tiff px
 
 he = tifffile.imread(W / "_labels/he.tiff")
 z = np.load(W / "_labels/he_expanded_4um.npz", allow_pickle=True)

@@ -1,14 +1,7 @@
 """Paired spatial-block bootstrap confidence intervals for whole-slide comparisons.
 
+Usage:
     python scripts/bootstrap_slide.py <wholeslide config> <crc|tonsil|spatch> [n_boot=1000] [block_um=500]
-
-Needs <workdir>/slide_eval/ref.parquet and dom_*.parquet from evaluate_slide.py.  For every arm x unit set it
-records, per reference 8 um bin, the out-of-fold TF -> cell type and TF -> region predictions (same CV as
-evaluate_slide: logistic regression, 5-fold GroupKFold over 200 um blocks, same fixed bin sample for every
-condition), the metaspot-purity indicator, the domain label and (CRC) TF activity for the scRNA concordance.
-These are reduced to sufficient statistics per 500 um block; blocks are then resampled with replacement
-(the SAME draw for both members of a comparison), giving a 95 % percentile interval for each metric and for
-each paired difference.  Writes <workdir>/slide_eval/bootstrap_metrics.csv and bootstrap_deltas.csv.
 """
 import sys
 import time

@@ -1,5 +1,6 @@
 """Figure 1: study overview (data + references, hdbench pipeline, scoring), panels a-c.
 
+Usage:
     python scripts/paper/fig1_overview.py          -> Fig1_overview (a-c only; 13 Dec 2026)
     python scripts/paper/fig1_overview.py --full   -> Graphical_abstract (a-c plus headline findings d-g)
 """
@@ -145,7 +146,7 @@ ax = tile(XB, rows[0], SQ, cimg); tag(ax, "Cells"); tag(ax, f"n = {nuniq(lab_c -
 
 
 def ms_img(gid, base):
-    """Flat colour per metaspot (two alternating shades of the level colour), faint cell lines, thick black metaspot borders."""
+    """Flat colour per metaspot, faint cell lines, thick black metaspot borders."""
     g, L_ = up(gid), up(lab_c); m = g >= 0
     ids = np.unique(gid[gid >= 0]); sh = {v: (0.8 if i % 2 else 1.15) for i, v in enumerate(ids)}
     rgb = np.array(to_rgba(base)[:3]); img = up(pale).copy()

@@ -1,4 +1,4 @@
-"""Figure 6: biological application - tumour vs matched normal colon, and a tumour-specific SPP1->CD44 / macrophage rim."""
+"""Figure 6: biological application."""
 import sys
 from pathlib import Path
 

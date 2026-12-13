@@ -1,6 +1,7 @@
 """Reference-based + intrinsic metrics for every window x segmentation arm x unit set.
 
-python scripts/evaluate_windows.py configs/crc_windows.yaml   -> <workdir>/eval/metrics.csv (+ per-set caches)
+Usage:
+    python scripts/evaluate_windows.py configs/crc_windows.yaml   -> <workdir>/eval/metrics.csv (+ per-set caches)
 """
 import sys
 import time

@@ -7,11 +7,11 @@ data:
   image: ../crc_data/Visium_HD_Human_Colon_Cancer_tissue_image.btf
   resolution: square_002um
 windows:
-  stroma_invasive: {rows: [1200, 1800], cols: [1200, 1800]}   # fibroblast-rich stroma, tumour edge (original crop)
+  stroma_invasive: {rows: [1200, 1800], cols: [1200, 1800]}   # fibroblast-rich stroma, tumour edge
   tumor_core:      {rows: [300, 900],   cols: [2700, 3300]}   # ~80 % tumour
   tumor_boundary:  {rows: [1500, 2100], cols: [600, 1200]}    # tumour / stroma interface
   normal_mucosa:   {rows: [600, 1200],  cols: [1800, 2400]}   # normal epithelium + lymphoid
-  tumor_core_2:     {rows: [2100, 2700], cols: [1800, 2400]}  # second tumour-core replicate (~76 % tumour)
+  tumor_core_2:     {rows: [2100, 2700], cols: [1800, 2400]}  # second tumour-core replicate (~76% tumour)
   tumor_boundary_2: {rows: [600, 1200],  cols: [300, 900]}    # second tumour/stroma interface replicate
   mucosa_stroma:    {rows: [150, 750],   cols: [1500, 2100]}  # pathologist: connective/epithelium/vessels/muscle
   tumor_mucosa:     {rows: [1350, 1950], cols: [1800, 2400]}  # pathologist: epithelium/neoplasm/connective

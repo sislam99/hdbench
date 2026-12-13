@@ -1,14 +1,9 @@
-"""Score a stitched whole-slide run against independent truth.
+"""Score a stitched whole-slide run against orthogonal references.
 
-    python scripts/evaluate_slide.py <wholeslide config> crc     # pathologist regions + RCTD + matched scRNA
-    python scripts/evaluate_slide.py <wholeslide config> tonsil  # same-section IF protein
-    python scripts/evaluate_slide.py <wholeslide config> spatch  # SPATCH COAD: CODEX cell types / niches (adjacent section)
-
-Reads <workdir>/slide/<arm>__<set>.h5ad (from `hdbench stitch`) and writes <workdir>/slide_eval/:
-metrics.csv, dom_<arm>__<set>.parquet (domain per reference 8 um bin), ref.parquet,
-and for CRC edge_profiles.parquet (TF / LR vs signed distance to the pathologist tumour edge).
-Reference data are looked up next to the Space Ranger folder (../reference_10x, ../reference_spacehack
-for CRC; ../overview for tonsil).
+Usage:
+    python scripts/evaluate_slide.py <wholeslide config> crc
+    python scripts/evaluate_slide.py <wholeslide config> tonsil
+    python scripts/evaluate_slide.py <wholeslide config> spatch
 """
 import json
 import sys
@@ -48,7 +43,7 @@ if KIND == "crc":
         pat = pat.replace({"Vessel": "Vessels", "Veins": "Vessels", "Outside": np.nan})
         ref["truth_region"] = pat.reindex(ref.index).to_numpy()
         TRUTH_KIND = "pathologist"
-    else:             # fallback: tissue compartments = majority RCTD type within 50 um (+ tumour from 10x periphery)
+    else:             # fallback: tissue compartments = majority RCTD type within 50 um
         comp = E.compartments(ref, 50)
         ref["truth_region"] = np.where(ref["periphery"].astype(str) == "Tumor", "Neoplasm", comp)
         TRUTH_KIND = "rctd_compartments"

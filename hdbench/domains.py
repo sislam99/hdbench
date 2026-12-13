@@ -1,21 +1,4 @@
-"""Spatial-domain head.
-
-    find_domains(adata, method="leiden", n_domains=8)
-
-Recipe (deliberately simple, so differences between arms of a benchmark come from the
-*units*, not from a clever domain algorithm):
-
-  1. embedding Z : PCA of log-CP10k counts (or your `use_rep`), optionally + H&E features
-  2. spatial smoothing:  Z <- (1-alpha) Z + alpha * W Z   (n_smooth times), W = row-normalised
-     spatial kNN graph with long edges removed (does not bridge tissue gaps)
-  3. clustering of the smoothed embedding into `n_domains`:
-       "leiden"  kNN graph on Z, Leiden, resolution searched to hit n_domains   (needs igraph + leidenalg)
-       "ward"    Ward agglomeration constrained to the spatial graph (contiguous domains)
-       "kmeans"  k-means (not spatially constrained; reference)
-
-Works on any unit type (cells, metaspots, 8 um bins).  Because units differ in size,
-`k` should be comparable in *physical* radius across arms - see README (benchmark notes).
-"""
+"""Spatial-domain head."""
 from __future__ import annotations
 
 import numpy as np
@@ -106,13 +89,7 @@ def find_domains(
     key_added: str = "domain",
     seed: int = 0,
 ):
-    """Assign each unit to a spatial domain; result in `adata.obs[key_added]`.
-
-    morph_key : e.g. 'pixel_feat' to append standardised H&E features (weight `morph_weight`,
-                relative to the PC block's total standard deviation).
-    n_domains : target number of domains. For method='leiden' the resolution is searched;
-                pass n_domains=None and a `resolution` to fix it instead.
-    """
+    """Assign each unit to a spatial domain; result in `adata.obs[key_added]`."""
     coords = np.asarray(adata.obsm[coord_key], float)[:, :2]
     Z = np.asarray(adata.obsm[use_rep]) if use_rep else get_pcs(get_counts(adata, layer), n_pcs=n_pcs, seed=seed)
     if morph_key is not None:

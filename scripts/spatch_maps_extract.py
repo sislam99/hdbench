@@ -1,8 +1,7 @@
-"""Cluster-side extraction of SPATCH whole-slide values onto the reference 8 um bins (small parquet to plot locally).
+"""Cluster-side extraction of SPATCH whole-slide values onto the reference 8 um bins.
 
-python scripts/spatch_maps_extract.py cluster/spatch_coad_wholeslide.yaml <out.parquet>
-Columns: x, y, truth_class, truth_region, CODEX protein means (8 um radius) for PanCK/SMA/CD68/CD20/CD3e,
-TF activity of CDX2/ELF3/TWIST1/SPI1/PAX5/MYC per arm x unit set, and domains re-run with n = #niches.
+Usage:
+    python scripts/spatch_maps_extract.py cluster/spatch_coad_wholeslide.yaml <out.parquet>
 """
 import json
 import sys

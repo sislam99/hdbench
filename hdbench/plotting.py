@@ -5,8 +5,7 @@ import numpy as np
 
 
 def plot_units(adata, key, out=None, s=None, cmap=None, title=None):
-    """Scatter units at their spatial position coloured by `key`: an obs column (categorical -> domains) or a TF
-    name in obsm['tf_ulm'].  Saves to `out` when given; returns the matplotlib figure."""
+    """Scatter units at their spatial position coloured by `key`: an obs column or a TF name in obsm['tf_ulm']."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

@@ -1,4 +1,4 @@
-# Whole-slide CRC patient P5 tumour (10x Oliveira et al. 2025), pairs with normal_p5.  Paths are relative to the hdbench/ folder (layout in cluster/README.md).
+# Whole-slide CRC patient P5 tumour (10x Oliveira et al. 2025), pairs with normal_p5.
 workdir: ../runs/crc_p5_wholeslide
 seed: 0
 data:
@@ -13,5 +13,5 @@ segmentation_arms:
   - {name: bin2cell, method: bin2cell}
   - {name: grid8um, method: grid, bin_um: 8}
 metaspot: {methods: [spatial, superspot], gammas: [2, 5], k: 8, clustering: walktrap}
-tf:      {net: ../data/collectri_human.csv, organism: human, min_n: 5}   # saved once on the login node (compute nodes have no internet)
+tf:      {net: ../data/collectri_human.csv, organism: human, min_n: 5}   # pre-downloaded CollecTRI network
 domains: {method: leiden, n_domains: 10, k: 15}

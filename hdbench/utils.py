@@ -46,12 +46,7 @@ def log_normalize(X: sp.spmatrix, target_sum: float = 1e4) -> sp.csr_matrix:
 
 
 def get_pcs(X_counts: sp.spmatrix, n_pcs: int = 30, n_hvg: int = 2000, seed: int = 0) -> np.ndarray:
-    """Counts -> log-CP10k -> top-variance genes -> scale -> PCA.
-
-    Deliberately simple and identical for every arm of a benchmark. To use your
-    own embedding (e.g. scanpy HVGs, Harmony) put it in `adata.obsm[<key>]` and
-    pass `use_rep=<key>` to the high-level functions.
-    """
+    """Counts -> log-CP10k -> top-variance genes -> scale -> PCA."""
     Xl = log_normalize(X_counts)
     n, g = Xl.shape
     n_pcs = int(min(n_pcs, n - 1, g - 1))
@@ -97,8 +92,7 @@ def knn_edges(coords: np.ndarray, k: int, return_nn1: bool = False):
 
 
 def spatial_weights(coords, k: int = 15, max_dist_factor: float | None = 3.0, row_normalize: bool = True) -> sp.csr_matrix:
-    """Symmetric spatial kNN adjacency. Edges longer than `max_dist_factor` x the
-    median nearest-neighbour distance are removed (do not bridge tissue gaps)."""
+    """Symmetric spatial kNN adjacency."""
     a, b, d, nn1 = knn_edges(coords, k, return_nn1=True)
     if max_dist_factor:
         keep = d <= max_dist_factor * max(nn1, 1e-12)

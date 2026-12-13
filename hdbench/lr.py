@@ -1,14 +1,4 @@
-"""Ligand-receptor (cell-cell communication) head - spatial co-localisation of LR expression.
-
-    lr = infer_lr(adata)          # DataFrame [LR pairs] with global bivariate Moran's I
-
-Statistic: global bivariate Moran's I between ligand expression and receptor expression
-over a row-normalised spatial kNN graph (long edges removed), i.e. the spatially-lagged
-correlation used by LIANA+ (`li.mt.bivariate`, global 'morans').  Complex subunits are
-combined with the minimum (LIANA convention).  Ligand -> receptor and receptor -> ligand lags
-are averaged so the score is symmetric.  Input is RAW counts (log-CP10k internally), so it
-applies to cells, 8 um bins and metaspots alike.  Resource: LIANA 'consensus' (needs liana).
-"""
+"""Ligand-receptor (cell-cell communication) head - spatial co-localisation of LR expression."""
 from __future__ import annotations
 
 import numpy as np
@@ -66,14 +56,7 @@ def infer_lr(adata, resource="consensus", k: int = 8, max_dist_factor: float = 3
 
 
 def local_lr(adata, pairs, k: int = 8, layer: str | None = None, coord_key: str = "spatial") -> pd.DataFrame:
-    """Local (per-unit) ligand-receptor co-localisation score in [0, 1].
-
-    Each partner's log-CP10k expression is smoothed over the unit and its spatial neighbours
-    (0.5 self + 0.5 row-normalised kNN mean), scaled to [0, 1] by its 99th percentile, and the score
-    is the geometric mean of the two.  Unlike a product of z-scores this is not driven negative
-    by the many zero-count units of sparse data, so it is high where BOTH partners are present
-    locally.  Complex subunits use the minimum.  Returns DataFrame [units x pairs] ('L^R' names).
-    """
+    """Local (per-unit) ligand-receptor co-localisation score in [0, 1]."""
     import scipy.sparse as sp_
 
     X = log_normalize(get_counts(adata, layer)).tocsc()

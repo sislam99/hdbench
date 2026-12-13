@@ -1,8 +1,7 @@
-"""Supplementary_Information.pdf from paper/SI/Supplementary_Figures.md + Figure_S01-S25.png (xelatex, Arial, US Letter).
+"""Supplementary_Information.pdf from paper/SI/Supplementary_Figures.md + Figure_S01-S25.png.
 
+Usage:
     python scripts/paper/build_si_pdf.py <out.pdf>
-
-One figure per page with its legend underneath; Table S1 typeset inline; captions of Tables S2-S8 (data in the xlsx).
 """
 import re
 import shutil

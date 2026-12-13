@@ -1,6 +1,7 @@
 """Supplementary whole-slide maps: P5 tumour vs matched normal, edge zooms per sample, graining in P5.
 
-python scripts/figures_supp_maps.py <maps dir (maps_<label>.parquet)> <out dir>
+Usage:
+    python scripts/figures_supp_maps.py <maps dir (maps_<label>.parquet)> <out dir>
 """
 import sys
 from pathlib import Path
@@ -195,7 +196,7 @@ for r, (f, cm) in enumerate(FG):
     for c, (s, t) in enumerate(GS):
         v = m.loc[WIN[k], f"{s}__{f}"]
         mm = m.loc[WIN[k]].copy()
-        if "^" in f:      # LR score is zero-inflated: show the raw 0-1 score on one shared scale (z-scores would turn zero into a flat mid colour)
+        if "^" in f:      # LR score is zero-inflated: show the raw 0-1 score on one shared scale
             mm["z"] = v; hi_lr = np.nanpercentile(np.concatenate([m.loc[WIN[k], f"{s_}__{f}"].dropna().to_numpy() for s_, _ in GS]), 99.5)
             ax = axs[r, c]; sc_ = panel(ax, mm, "z", cm, 0, hi_lr, s=1.6, step=1); clean(ax)
         else:             # z-score per panel: ULM t grows with depth

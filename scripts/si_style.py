@@ -1,7 +1,4 @@
-"""Shared style for the Supplementary figures: same fonts, sizes, colours and helpers as the main figures (scripts/paper/style.py).
-
-Import after matplotlib in any figures_*.py script:  from si_style import *
-"""
+"""Shared style for the Supplementary figures: same fonts, sizes, colours and helpers as the main figures."""
 import sys
 from pathlib import Path
 

@@ -1,14 +1,7 @@
 """Random-regulon null for TF activity: is a real CollecTRI regulon better than a random gene set of the same size?
 
+Usage:
     python scripts/permutation_regulons.py <wholeslide config> <crc|tonsil|spatch> [n_perm=1000]
-
-For ENACT +4 um cells and SuperSpot g2 metaspots, each focus TF's regulon weights are kept but assigned to random
-expressed genes (n_perm times); ULM is recomputed exactly as hdbench does (log-normalised counts, all non-empty genes
-as universe).  The statistic per TF is the same one used in the paper:
-  * marker TFs: AUROC of the TF score for its expected reference class (on reference 8 um bins);
-  * tonsil: also Spearman rho of PAX5 with CD20 protein; SPATCH: CDX2/TWIST1/SPI1 with PanCK/SMA/CD68 (CODEX).
-Empirical one-sided p = (1 + #null >= observed) / (n_perm + 1), and the z-score of the observed value.
-Writes <workdir>/slide_eval/perm_regulons.csv.
 """
 import json
 import sys

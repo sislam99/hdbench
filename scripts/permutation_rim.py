@@ -1,11 +1,7 @@
 """Spatial permutation test for the epithelial-edge rim (toroidal shifts).
 
-python scripts/permutation_rim.py <maps dir (maps_<label>.parquet)> <out csv> [n_perm=1000]
-
-Statistic (as in epithelial_edge.py): rim contrast = (mean in the 0-40 um band outside the epithelium - mean at
-100-220 um) / s.d. over bins at -100..220 um.  Null: the feature map is shifted as a whole (random 2-D offset of at
-least 500 um, wrapping around the slide's bin grid) against the fixed epithelial-distance map, which keeps each
-map's own spatial autocorrelation but breaks any tie to the edge.  One-sided p = (1 + #null >= observed)/(n + 1).
+Usage:
+    python scripts/permutation_rim.py <maps dir (maps_<label>.parquet)> <out csv> [n_perm=1000]
 """
 import sys
 from pathlib import Path

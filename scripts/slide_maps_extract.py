@@ -1,9 +1,7 @@
 """Cluster-side extraction of whole-slide feature maps on the 8 um bin grid (small parquet to plot locally).
 
-python scripts/slide_maps_extract.py <wholeslide config> <out.parquet>
-Columns: barcode index, x, y (full-res px), um_per_px, epithelial score / mask / signed distance to the epithelial
-edge (same definition as epithelial_edge.py), TF activity (ENACT +4 um cells and SuperSpot g2/g5) and local
-SPP1->CD44 score.
+Usage:
+    python scripts/slide_maps_extract.py <wholeslide config> <out.parquet>
 """
 import json
 import sys

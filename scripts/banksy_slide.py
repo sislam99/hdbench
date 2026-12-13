@@ -1,14 +1,7 @@
 """External spatial-domain baseline: BANKSY (Singhal et al. 2024, pybanksy) on the same units as hdbench.
 
+Usage:
     python scripts/banksy_slide.py <wholeslide config> <crc|tonsil|spatch>
-
-For ENACT +4 um cells and SuperSpot g2 / g5 metaspots: log-normalised counts, 2,000 HVGs, BANKSY matrix
-(official pybanksy: scaled-Gaussian neighbour weights, 15 neighbours, max_m = 1, lambda = 0.8 "domain" setting),
-PCA 20, Leiden on a 50-NN graph with the resolution searched to give the target number of domains (BANKSY's own
-clustering recipe).  Targets: 10 domains (as in hdbench runs) and as many domains as truth regions; hdbench's
-Leiden-on-smoothed-PCA is re-run at the second target too so both methods are compared at equal k.
-Scored on the reference 8 um bins exactly like evaluate_slide.py.  Writes <workdir>/slide_eval/banksy_metrics.csv
-and banksy_dom_<set>_k<k>.parquet.
 """
 import json
 import sys

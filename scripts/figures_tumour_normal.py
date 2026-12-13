@@ -1,6 +1,7 @@
 """Tumour vs matched-normal colon: profiles across the epithelium-stroma edge (same definition for all slides).
 
-python scripts/figures_tumour_normal.py runs/edge <out dir>
+Usage:
+    python scripts/figures_tumour_normal.py runs/edge <out dir>
 """
 import sys
 from pathlib import Path

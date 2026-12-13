@@ -1,4 +1,4 @@
-"""Figure 2: cell reconstruction - StarDist threshold against hand-drawn nuclei; nuclear expansion gives the best cells."""
+"""Figure 2: cell reconstruction."""
 import json
 import sys
 from pathlib import Path

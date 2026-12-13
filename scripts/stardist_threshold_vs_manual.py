@@ -1,6 +1,7 @@
 """StarDist probability-threshold sweep on SPATCH's five hand-annotated 500 um fields (H&E, 0.5 um/px).
 
-python scripts/stardist_threshold_vs_manual.py <data dir: HE.tif, manual_tiles_in_HE.json, manual_segmentation/> <out.csv>
+Usage:
+    python scripts/stardist_threshold_vs_manual.py <data dir: HE.tif, manual_tiles_in_HE.json, manual_segmentation/> <out.csv>
 """
 import json
 import sys

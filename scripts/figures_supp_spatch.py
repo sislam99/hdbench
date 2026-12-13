@@ -1,6 +1,7 @@
 """SPATCH supplementary maps from maps.parquet (cluster extraction).
 
-python scripts/figures_supp_spatch.py <maps.parquet> <metrics.csv> <out dir>
+Usage:
+    python scripts/figures_supp_spatch.py <maps.parquet> <metrics.csv> <out dir>
 """
 import sys
 from pathlib import Path

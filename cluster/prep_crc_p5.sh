@@ -1,5 +1,5 @@
 #!/bin/bash -l
-# Download (login node; compute nodes have no internet) + extract + scRNA TF reference (as a batch job).
+# Download, extract and build the scRNA TF reference.
 set -euo pipefail
 P=${HDBENCH_PROJECT:?set HDBENCH_PROJECT to the project folder on the cluster}; D=$P/data/crc_p5; mkdir -p $D/reference_10x/flex && cd $D
 B=https://cf.10xgenomics.com/samples/spatial-exp/3.0.0/Visium_HD_Human_Colon_Cancer_P5/Visium_HD_Human_Colon_Cancer_P5

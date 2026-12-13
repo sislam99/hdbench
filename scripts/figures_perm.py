@@ -1,6 +1,7 @@
 """Supplementary figure: random-regulon permutation null (1,000 random target sets per TF).
 
-python scripts/figures_perm.py <perm_regulons_all.csv> <out dir>
+Usage:
+    python scripts/figures_perm.py <perm_regulons_all.csv> <out dir>
 """
 import sys
 from pathlib import Path

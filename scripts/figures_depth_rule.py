@@ -1,6 +1,7 @@
 """Pooling gain versus sequencing depth across the five whole slides (ENACT +4 um cells -> SuperSpot g2 / g5).
 
-python scripts/figures_depth_rule.py <out dir>
+Usage:
+    python scripts/figures_depth_rule.py <out dir>
 """
 import os
 import sys

@@ -1,14 +1,9 @@
 """Whole-slide runs in tiles (laptop friendly) with overlap-and-keep-core stitching.
 
-    python -m hdbench tiles configs/crc_wholeslide.yaml            # all tiles, resumable
-    python -m hdbench tiles configs/crc_wholeslide.yaml --tile 3   # one tile (e.g. a SLURM array task)
-    python -m hdbench stitch configs/crc_wholeslide.yaml           # merge tiles -> slide-level heads
-
-Each tile = core window + `overlap` bins on every side.  Cells are segmented on the padded tile
-(so nuclei on the core border are complete) and a cell is KEPT only if its centroid falls in the
-core, so every cell is owned by exactly one tile.  Metaspots are built per tile on the kept cells
-(walktrap is O(n^2); per-tile graphs keep it tractable), TF activity is per unit, and spatial
-domains / ligand-receptor are computed once on the stitched slide.
+Usage:
+    python -m hdbench tiles configs/crc_wholeslide.yaml
+    python -m hdbench tiles configs/crc_wholeslide.yaml --tile 3
+    python -m hdbench stitch configs/crc_wholeslide.yaml
 """
 from __future__ import annotations
 
@@ -49,8 +44,7 @@ def tissue_tiles(data_path, resolution="square_002um", tile=600, overlap=40, min
 
 
 def global_norm(cfg: dict) -> dict:
-    """Slide-wide image normalisation (cached in <workdir>/global_norm.json) so that every tile is
-    segmented with identical StarDist input scaling."""
+    """Slide-wide image normalisation so that every tile is segmented with identical StarDist input scaling."""
     import json
 
     from skimage.filters import threshold_otsu
@@ -66,8 +60,7 @@ def global_norm(cfg: dict) -> dict:
     blk = max(8, int(cfg.get("tiles", {}).get("size", 600) * 2 / mpp_full / step))   # one tile in overview pixels
 
     def blockwise(img2d, tissue, lo_q, hi_q):
-        """median over tissue-rich tile-sized blocks of each block's own (lo_q, hi_q) percentiles -
-        i.e. the normalisation a typical tile would get on its own, but fixed for the whole slide."""
+        """median over tissue-rich tile-sized blocks of each block's own percentiles"""
         los, his = [], []
         for y in range(0, img2d.shape[0] - blk + 1, blk):
             for x in range(0, img2d.shape[1] - blk + 1, blk):

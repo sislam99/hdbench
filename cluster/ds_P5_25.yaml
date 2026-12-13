@@ -1,5 +1,4 @@
 # Depth experiment: P5 UMIs thinned to 25% (binomial), ENACT +4 um only; nuclei reused from the full run.
-# Whole-slide CRC patient P5 tumour (10x Oliveira et al. 2025), pairs with normal_p5.  Paths are relative to the hdbench/ folder (layout in cluster/README.md).
 workdir: ../runs/ds_P5_25
 seed: 0
 data:
@@ -12,5 +11,5 @@ segmentation_defaults: {mpp: 0.5, he_prob_thresh: 0.01, reuse_labels: true}
 segmentation_arms:
   - {name: enact_area_exp4um, method: enact, assignment: weighted_by_area, expand_um: 4}
 metaspot: {methods: [spatial, superspot], gammas: [2, 5], k: 8, clustering: walktrap}
-tf:      {net: ../data/collectri_human.csv, organism: human, min_n: 5}   # saved once on the login node (compute nodes have no internet)
+tf:      {net: ../data/collectri_human.csv, organism: human, min_n: 5}   # pre-downloaded CollecTRI network
 domains: {method: leiden, n_domains: 10, k: 15}

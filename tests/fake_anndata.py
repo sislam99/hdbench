@@ -1,5 +1,4 @@
-"""Minimal AnnData stand-in so the wrappers can be exercised where `anndata` is not
-installed (tests only; real runs use the real package)."""
+"""Minimal AnnData stand-in so the wrappers can be exercised where `anndata` is not installed."""
 import copy
 import numpy as np
 import pandas as pd

@@ -1,11 +1,7 @@
 """Epithelium-stroma edge profiles with ONE definition for tumour and normal slides (fair comparison).
 
-python scripts/epithelial_edge.py <wholeslide config> <label> <out parquet>
-
-Epithelium = 8 um bins whose epithelial marker score (EPCAM, KRT8, KRT20, CDH17; log-CP10k, mean, smoothed over
-~16 um) exceeds an Otsu threshold.  Signed distance of every 8 um bin to the epithelial boundary (< 0 inside
-epithelium).  TF activity (ENACT +4 um cells, SuperSpot g2 / g5) and local LR scores are averaged in 20 um
-distance bins; also epithelial means of tumour programs (MYC, E2F1, ASCL2) and rim contrasts.
+Usage:
+    python scripts/epithelial_edge.py <wholeslide config> <label> <out parquet>
 """
 import sys
 from pathlib import Path

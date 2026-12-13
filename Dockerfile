@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir -r requirements-lock.txt
 COPY . .
 RUN pip install --no-cache-dir --no-deps -e . \
     && python -c "import hdbench, bin2cell, stardist, decoupler, liana; print('hdbench ok')"
-# StarDist / CollecTRI download their models / networks on first use; pre-fetch to make the image offline-capable:
+# Pre-fetch StarDist models and the CollecTRI network for offline use
 RUN python -c "from stardist.models import StarDist2D as S; S.from_pretrained('2D_versatile_he'); S.from_pretrained('2D_versatile_fluo')" \
     && python -c "import decoupler as dc; dc.op.collectri(organism='human')" || true
 ENTRYPOINT ["hdbench"]

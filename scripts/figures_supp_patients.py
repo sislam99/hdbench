@@ -1,6 +1,7 @@
 """Supplementary figures for the three-patient replication (10x CRC P1, P2, P5): per-arm deltas and domain maps.
 
-python scripts/figures_supp_patients.py <out dir>
+Usage:
+    python scripts/figures_supp_patients.py <out dir>
 """
 import sys
 from pathlib import Path

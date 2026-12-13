@@ -22,13 +22,7 @@ def find_image(data_path: str, patterns=("*.btf", "*.tif", "*.tiff")) -> str:
 
 def read_visium_hd(data_path: str, resolution: str = "square_002um", image: str | None = None,
                    image_patterns=("*.btf", "*.tif", "*.tiff")):
-    """Read the 2 um bins with bin2cell's loader (keeps array_row/col + image info).
-
-    Expected layout (10x download):
-        data_path/binned_outputs/square_002um/{filtered_feature_bc_matrix.h5, spatial/}
-        data_path/spatial/            (top level, hires/lowres + scalefactors)
-        data_path/<microscope image>.btf|.tif
-    """
+    """Read the 2 um bins with bin2cell's loader (keeps array_row/col + image info)."""
     import bin2cell as b2c
 
     binned = Path(data_path) / "binned_outputs" / resolution
@@ -45,12 +39,7 @@ def read_visium_hd(data_path: str, resolution: str = "square_002um", image: str 
 
 
 def crop_bins(adata, rows: tuple[int, int] | None = None, cols: tuple[int, int] | None = None):
-    """Keep bins inside an array_row/array_col window.
-
-    Do this BEFORE `segment_cells`: bin2cell crops the H&E to the extent of the
-    bins present, so a 600x600-bin window (~1.2 mm square) runs StarDist in
-    minutes instead of hours -> ideal for developing/debugging the pipeline.
-    """
+    """Keep bins inside an array_row/array_col window."""
     m = np.ones(adata.n_obs, dtype=bool)
     if rows is not None:
         m &= (adata.obs["array_row"].to_numpy() >= rows[0]) & (adata.obs["array_row"].to_numpy() < rows[1])
@@ -65,14 +54,9 @@ def crop_bins(adata, rows: tuple[int, int] | None = None, cols: tuple[int, int] 
 def read_visium_hd_window(data_path: str, rows: tuple[int, int], cols: tuple[int, int],
                           resolution: str = "square_002um", image: str | None = None,
                           image_patterns=("*.btf", "*.tif", "*.tiff"), in_tissue_only: bool = True):
-    """Read only the bins inside an array_row/array_col window, without loading the
-    whole matrix (the CRC 2 um matrix is 8.2 M bins x 18 k genes) into memory.
+    """Read only the bins inside an array_row/array_col window, without loading the whole matrix into memory.
 
-    Returns the same AnnData layout as :func:`read_visium_hd` (bin2cell conventions:
-    obsm['spatial'] = full-res [x(col), y(row)] px, obs array_row/array_col,
-    uns['spatial'][lib] with hires/lowres images, scalefactors and
-    metadata['source_image_path']).  Pair it with segment_cells: hdbench reads only
-    the needed H&E region from the (tiled) BTF, so the 11 GB image is never loaded.
+    Returns the same AnnData layout as :func:`read_visium_hd` (bin2cell conventions: obsm['spatial'] = full-res [x, y] px, obs array_row/array_col, uns['spatial'][lib] with hires/lowres images, scalefactors and metadata['source_image_path']).
     """
     import json
 
@@ -145,11 +129,7 @@ def read_visium_hd_window(data_path: str, rows: tuple[int, int], cols: tuple[int
 
 def read_image_region(image_path: str, y0: int, y1: int, x0: int, x1: int, channels=None, raw: bool = False,
                       scale=None):
-    """Region [y0:y1, x0:x1] of a (Big)TIFF without loading the whole image.
-
-    Brightfield (YXS/YX): returns RGB uint8 (H, W, 3).  Multichannel IF (CYX / YXC with C > 3, or
-    `channels` given): returns the selected channels as (H, W, n) in the native dtype when raw=True,
-    else each channel percentile-scaled to uint8.  Also returns the full-image (H, W)."""
+    """Region [y0:y1, x0:x1] of a (Big)TIFF without loading the whole image."""
     import tifffile
     import zarr
 

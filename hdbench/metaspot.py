@@ -1,26 +1,4 @@
-"""Metaspot formation (SuperSpot-style) - one function, several variants.
-
-    make_metaspots(adata, method="superspot", gamma=5, ...)
-
-method
-  "spatial"    spatial proximity only (baseline; no expression, no image)
-  "superspot"  spatial kNN graph, edge weight = transcriptomic similarity (PCs)   [Teleman et al. 2025]
-  "morph"      as superspot, but the edge distance also includes H&E appearance features
-
-clustering (how the graph is cut into n/gamma groups)
-  "walktrap"   igraph walktrap (SuperSpot default, O(n^2)-ish: fine up to ~1e5 units)
-  "greedy"     igraph fast-greedy (SuperSpot's choice for very large data)
-  "ward"       scikit-learn Ward agglomeration constrained to the spatial graph
-               (always returns exactly n/gamma groups; needs no igraph)
-
-Differences from the previous `spatial_metaspot_clustering` (all deliberate):
-  * input is never modified (no in-place log1p)
-  * RAW counts are summed, and the result is returned as raw counts (re-normalise
-    downstream) - summing log-normalised values is not a count aggregation
-  * top-F longest edges are dropped as in SuperSpot (default 0.4 for graph methods)
-  * optional purity split by an annotation + connected-component split
-  * sparse, vectorised aggregation (no per-group python loops / X.nonzero() misalignment)
-"""
+"""Metaspot formation (SuperSpot-style) - one function, several variants."""
 from __future__ import annotations
 
 import numpy as np
@@ -43,8 +21,7 @@ def _edge_dist(F: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def edge_weights(a, b, pcs=None, morph=None, morph_weight: float = 1.0) -> np.ndarray:
-    """Similarity in (0,1]: 1 - d/max(d).  Each modality's distance is divided by its
-    median edge distance so that `morph_weight` = 1 means 'equal influence'."""
+    """Similarity in (0,1]: 1 - d/max(d)."""
     d2 = np.zeros(len(a))
     if pcs is not None:
         d = _edge_dist(pcs, a, b)
@@ -68,10 +45,7 @@ def _n_target(n: int, gamma: float) -> int:
 
 
 def merge_small(labels: np.ndarray, a: np.ndarray, b: np.ndarray, w: np.ndarray, min_size: int) -> np.ndarray:
-    """Merge every group smaller than `min_size` into the adjacent group it is most strongly
-    similar to (mean edge weight over the graph a-b; near-ties go to the smallest neighbour).  Groups are processed smallest
-    first and sizes are updated as they merge (so two singletons become one pair rather than
-    chaining into a large blob).  Groups with no neighbour stay as they are."""
+    """Merge every group smaller than `min_size` into the adjacent group it is most strongly similar to."""
     lab = np.unique(labels, return_inverse=True)[1]
     size = np.bincount(lab).astype(np.int64)
     K = len(size)
@@ -117,8 +91,7 @@ def merge_small(labels: np.ndarray, a: np.ndarray, b: np.ndarray, w: np.ndarray,
 
 
 def _cut_dendrogram(dendro, n, n_target, a, b, w, min_size, n_min):
-    """Cut a walktrap/fast-greedy dendrogram so that, AFTER merging groups < min_size,
-    the number of groups is ~n_target (bisection on the cut level)."""
+    """Cut a walktrap/fast-greedy dendrogram so that, AFTER merging groups < min_size, the number of groups is ~n_target."""
     if min_size <= 1:
         return np.asarray(dendro.as_clustering(n_target).membership)
     lo, hi, best = max(n_target, n_min), n, None
@@ -136,12 +109,7 @@ def _cut_dendrogram(dendro, n, n_target, a, b, w, min_size, n_min):
 
 def cluster_graph(n, a, b, w, n_target, clustering="walktrap", feats=None, seed=0, min_size: int = 1,
                   merge_edges=None) -> np.ndarray:
-    """Cut the graph into `n_target` groups (fewer if the graph has more components).
-
-    min_size > 1 (walktrap/greedy): groups smaller than min_size are merged into their most
-    similar spatial neighbour (over `merge_edges`=(a,b,w), default the clustering graph) and the
-    dendrogram cut is moved so the final count still matches n_target.  Without this a
-    walktrap cut at n/gamma leaves ~50 % singletons at gamma=2 on cells."""
+    """Cut the graph into `n_target` groups (fewer if the graph has more components)."""
     n_comp, comp = connected_components(sp.coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False)
     n_target = max(n_target, n_comp)
     if clustering in ("walktrap", "greedy"):
@@ -220,24 +188,7 @@ def make_metaspots(
 ):
     """Merge neighbouring, transcriptionally (and visually) similar units.
 
-    Parameters
-    ----------
-    adata : units to merge (cells, 8 um bins, 2 um bins ...). Raw counts in
-        layers['counts'] (or X).  `adata` is not modified except that the
-        membership is written to `adata.obs[key_added]`.
-    gamma : graining level; target number of metaspots = n_units / gamma.
-    k : spatial kNN (SuperSpot: 6 for Visium, 8 for Visium HD bins; cells: 6-10).
-    drop_long_edges : fraction of the longest spatial edges removed (SuperSpot F=0.4).
-        None -> 0.4 for walktrap/greedy, 0 for ward.
-    use_rep : name of an `obsm` embedding to use instead of the built-in PCA.
-    split_by : obs column; metaspots are split so each contains one category, then
-        split into spatially connected components => final gamma < requested.
-    Returns
-    -------
-    AnnData of metaspots: X = summed raw counts; layers['counts'] same;
-    obsm['spatial'] = centroid; obs['n_units'], obs['n_bins'] (if present);
-    obsm[morph_key] = mean of unit features (method='morph');
-    uns['metaspot'] = parameters + effective gamma.
+    Parameters ---------- adata : units to merge (cells, 8 um bins, 2 um bins ...).
     """
     import anndata as ad
 

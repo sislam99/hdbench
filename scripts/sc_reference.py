@@ -1,8 +1,4 @@
-"""Matched Chromium Flex scRNA (P2CRC, GSE280318 lanes P1L1-4, BC1) -> per-cell-type TF activity reference.
-
--> runs/windows/eval/sc_tf_by_type.csv  (TFs x Level1 types, mean ULM t over cells)
-   runs/windows/eval/sc_ref_P2CRC.h5ad  (QC-passed cells with Level1 / Level2)
-"""
+"""Matched Chromium Flex scRNA (P2CRC, GSE280318 lanes P1L1-4, BC1) -> per-cell-type TF activity reference."""
 import glob
 import re
 

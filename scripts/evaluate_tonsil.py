@@ -1,14 +1,7 @@
-"""Protein ground truth for the 10x Visium HD tonsil (same-section IF: CD20, CD45, aSMA, DAPI).
+"""Protein reference for the 10x Visium HD tonsil (same-section IF: CD20, CD45, aSMA, DAPI).
 
-python scripts/evaluate_tonsil.py configs/tonsil_windows.yaml  -> <workdir>/eval/metrics.csv, ...
-
-Truth per 8 um reference bin (same grid for every arm):
-  * protein class from the bin's mean IF (8 um box): B cell (CD20 high) / aSMA high / other immune
-    (CD45 high, CD20 low) / CD45-negative - thresholds = multi-Otsu on bins pooled over windows;
-  * IF region (domain truth): follicle / interfollicular / aSMA-high / CD45-negative from the
-    smoothed slide-level IF map (overview/region_ds16.npy).
-Positive controls: PAX5 (and other B-cell TF) activity vs CD20 protein; CXCL13 -> CXCR5 signalling
-enriched in follicles, CCL19/CCL21 -> CCR7 in the interfollicular T zone.
+Usage:
+    python scripts/evaluate_tonsil.py configs/tonsil_windows.yaml  -> <workdir>/eval/metrics.csv, ...
 """
 import json
 import sys

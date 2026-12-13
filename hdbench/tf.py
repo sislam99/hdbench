@@ -1,17 +1,4 @@
-"""TF-activity head.
-
-    tf = infer_tf_activity(adata, net="collectri")      # -> AnnData [units x TFs]
-
-Default backend 'native' = univariate linear model (ULM) identical in statistic to
-decoupler's `ulm`: for each unit, the t-value of the correlation between the
-unit's expression vector and the TF's signed target-weight vector across all genes
-that are targets in the network.  Implemented with sparse matrix algebra, so it
-scales to 1e5-1e6 units.  `backend="decoupler"` calls decoupler itself (use it to
-verify the native numbers on one dataset: they should correlate ~1).
-
-Input is RAW counts; this head normalises (CP10k + log1p) internally, so it is
-safe to call on cells, 8 um bins and metaspots alike.
-"""
+"""TF-activity head."""
 from __future__ import annotations
 
 import numpy as np
@@ -23,8 +10,7 @@ from .utils import get_counts, log_normalize, spatial_weights
 
 # ----------------------------------------------------------------------------
 def load_net(net="collectri", organism: str = "human") -> pd.DataFrame:
-    """Return a DataFrame[source, target, weight].  `net` may be a DataFrame, a
-    csv/tsv path, or 'collectri' (needs decoupler and, on first use, internet)."""
+    """Return a DataFrame[source, target, weight]."""
     if isinstance(net, pd.DataFrame):
         df = net
     elif isinstance(net, str) and net.lower() == "collectri":
@@ -43,14 +29,7 @@ def load_net(net="collectri", organism: str = "human") -> pd.DataFrame:
 
 def ulm_scores(X: sp.spmatrix, genes, net: pd.DataFrame, min_n: int = 5, chunk: int = 50_000,
                universe: str = "all"):
-    """Native ULM.  X: units x genes (normalised); returns (scores [units x TFs], tf names, n_targets).
-
-    universe="all" (default) regresses over every gene that is non-zero in at least one
-    unit, with weight 0 for non-targets - exactly what decoupler>=2 `dc.mt.ulm` does
-    (it drops empty features, then builds a features x sources adjacency).
-    universe="targets" restricts the regression to genes that are targets of some TF
-    (the earlier hdbench behaviour; NOT decoupler-equivalent).
-    """
+    """Native ULM.  X: units x genes (normalised); returns (scores [units x TFs], tf names, n_targets)."""
     X = X.tocsr()
     nonempty = np.asarray(X.getnnz(axis=0)).ravel() > 0
     genes = pd.Index(genes)[nonempty]
@@ -95,12 +74,7 @@ def ulm_scores(X: sp.spmatrix, genes, net: pd.DataFrame, min_n: int = 5, chunk: 
 def infer_tf_activity(adata, net="collectri", organism: str = "human", method: str = "ulm", min_n: int = 5,
                       layer: str | None = None, backend: str = "native", log_normalized: bool = False,
                       key_added: str = "tf_ulm", universe: str = "all"):
-    """TF activity per unit.  Returns AnnData(X = scores, var = TFs) that shares
-    obs / obsm['spatial'] / uns['spatial'] with `adata`; scores are also stored in
-    `adata.obsm[key_added]`.
-
-    Set log_normalized=True only if `adata.X` already holds log-normalised data.
-    """
+    """TF activity per unit."""
     import anndata as ad
 
     netdf = load_net(net, organism)

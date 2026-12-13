@@ -1,14 +1,4 @@
-"""Bins -> cells.  One entry point: :func:`segment_cells`.
-
-method="bin2cell"  Bin2cell (nuclei StarDist + label expansion + optional GEX labels)
-method="enact"     ENACT-style assignment of 2 um bins to StarDist cells
-                   (naive | weighted_by_area | weighted_by_gene | weighted_by_cluster)
-method="grid"      NO segmentation: pool bins into square N um bins (8 um = 10x default) - baseline
-
-All three return a *cell-level* AnnData with raw counts in X and layers['counts'],
-`obsm['spatial']` (full-res px, [x,y]), `obs['n_bins']`, and `uns['spatial']` copied
-from the bins so image-based features can be computed later.
-"""
+"""Bins -> cells.  One entry point: :func:`segment_cells`."""
 from __future__ import annotations
 
 import warnings
@@ -58,17 +48,7 @@ def segment_cells(
     bin_um: float = 8.0,
     seed: int = 0,
 ):
-    """Segment a Visium HD 2 um bin object into cells (or a grid baseline).
-
-    Notes on confounders you should control in a benchmark
-    ------------------------------------------------------
-    * `destripe`: bin2cell's default rescales counts per bin (non-integer X). ENACT
-      uses raw counts. Run both arms with the same setting at least once.
-    * `expand_um`: bin2cell expands nuclei by 2 bins (4 um). ENACT's default is no
-      expansion; set `expand_um` to match when you want assignment-only differences.
-    * `he_prob_thresh`, `mpp`, `he_model` are shared so StarDist is run ONCE and
-      cached (`reuse_labels`) - both arms then see the identical nuclei.
-    """
+    """Segment a Visium HD 2 um bin object into cells (or a grid baseline)."""
     if method == "grid":
         return _grid_units(adata, bin_um)
     if adata.uns.get("hdbench_image", {}).get("type") == "if" and he_model == "2D_versatile_he":
@@ -161,8 +141,7 @@ def _grid_units(adata, bin_um):
 # Bin2cell (adapted from your b2c_pipeline)
 # ----------------------------------------------------------------------------
 def _block_size(shape, default=4096):
-    """bin2cell always tiles with predict_instances_big, whose blocks must not exceed
-    the image; a cropped window (~2.5 k px at 0.5 mpp) is smaller than 4096."""
+    """bin2cell always tiles with predict_instances_big, whose blocks must not exceed the image."""
     return int(min(default, (min(shape) // 64) * 64))
 
 
@@ -185,8 +164,7 @@ def _prepare_he_labels(adata, wd, mpp, prob_thresh, model, reuse):
 
 
 def _stardist_fixed_norm(img, npz_path, model, prob_thresh, norm, nms_thresh=None):
-    """bin2cell.stardist with SLIDE-WIDE percentile normalisation (mi, ma) instead of per-image
-    percentiles, so that tiles of one slide are segmented identically (whole-slide tiling)."""
+    """bin2cell.stardist with SLIDE-WIDE percentile normalisation instead of per-image percentiles, so that tiles of one slide are segmented identically."""
     import scipy.sparse
     from stardist.models import StarDist2D
 
@@ -204,11 +182,7 @@ def _stardist_fixed_norm(img, npz_path, model, prob_thresh, norm, nms_thresh=Non
 
 
 def scaled_he_crop(adata, mpp=0.5, buffer=150, save_path=None, spatial_cropped_key=SPATIAL_CROPPED):
-    """Drop-in for ``bin2cell.scaled_he_image(crop=True)`` that reads ONLY the needed
-    region of the (tiled) source image.  bin2cell loads the whole image with
-    cv2.imread, which for the 11 GB CRC BTF needs >15 GB RAM.  Same crop box,
-    same INTER_AREA resize, same obsm/uns keys, so all downstream bin2cell calls
-    (insert_labels, view_labels ...) behave exactly as after scaled_he_image."""
+    """Drop-in for ``bin2cell.scaled_he_image`` that reads ONLY the needed region of the source image."""
     import bin2cell as b2c
     import cv2
 
@@ -258,13 +232,7 @@ def _run_destripe(adata, adjust: bool):
 
 
 def _gex_labels_windowed(adata, gex_img, gex_npz, mpp, sigma, prob, nms, reuse):
-    """bin2cell's GEX-image StarDist on a window-sized canvas.
-
-    b2c.grid_image draws on the full 3350x3350 array frame even for a 600x600 crop, so
-    StarDist then tiles ~16 mostly empty 4096 px blocks (~5 min). Here the array
-    coordinates of a light copy are shifted to the window origin and the array maxima set
-    to the window extent; bin2cell's own grid_image / stardist / insert_labels(basis='array')
-    then run unchanged on a ~2400 px image. Labels are just ids, so they are identical in use."""
+    """bin2cell's GEX-image StarDist on a window-sized canvas."""
     import anndata as ad
     import bin2cell as b2c
     import cv2
@@ -315,8 +283,7 @@ def _run_bin2cell(adata, wd, ld, mpp, prob, model, reuse, destripe, use_gex, gex
 # ENACT-style native assignment
 # ----------------------------------------------------------------------------
 def b2c_label_sampler(npz_path, mpp, spatial_key=SPATIAL_CROPPED):
-    """Sampler that delegates coordinate->pixel conversion to bin2cell itself
-    (so scale factors/offsets are guaranteed identical to the bin2cell arm)."""
+    """Sampler that delegates coordinate->pixel conversion to bin2cell itself."""
     import bin2cell as b2c
 
     def _s(adata, xy):
@@ -376,8 +343,7 @@ def _run_enact_native(adata, wd, ld, mpp, prob, model, reuse, destripe, assignme
 
 
 def cells_from_samples(adata, samples, assignment="weighted_by_area", n_clusters=4, n_hvg=1000, seed=0, layer=None):
-    """Bin label samples (n_bins x n_sub^2) -> cell AnnData.  Array-level core is
-    :func:`hdbench.assign.assign_bins_to_cells`; this adds obs/obsm bookkeeping."""
+    """Bin label samples (n_bins x n_sub^2) -> cell AnnData."""
     import anndata as ad
 
     ov, ids = A.overlap_from_samples(samples)
@@ -399,13 +365,7 @@ def cells_from_samples(adata, samples, assignment="weighted_by_area", n_clusters
 # ----------------------------------------------------------------------------
 def run_enact_official(workdir, wsi_path, visiumhd_h5_path, tissue_positions_path, assignment="weighted_by_area",
                        n_clusters=4, analysis_name="enact_run", **extra):
-    """Run the official `enact-SO` pipeline (segmentation + bin-to-cell, no annotation).
-
-    UNVERIFIED wrapper: argument names follow the enact-SO README (v0.2.x). It
-    returns the cache directory; its output layout (per-chunk files) was not
-    inspected here - look at one run and write the parser, then compare with
-    :func:`segment_cells` (method='enact') on the same cropped region.
-    """
+    """Run the official `enact-SO` pipeline (segmentation + bin-to-cell, no annotation)."""
     from enact.pipeline import ENACT
 
     cfg = dict(cache_dir=str(Path(workdir) / "enact_cache"), wsi_path=str(wsi_path),

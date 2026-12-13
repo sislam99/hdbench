@@ -95,7 +95,7 @@ ZERO = dict(color="#808080", lw=0.7, ls="--", zorder=0.5)
 
 
 def draw_gap_arrows(fig, gap=GAP):
-    """Replace the GAP placeholder in any visible text (titles, axis labels, tick labels) with a drawn solid black arrow."""
+    """Replace the GAP placeholder in any visible text with a drawn solid black arrow."""
     from matplotlib.patches import FancyArrowPatch
     from matplotlib.text import Text
     fig.canvas.draw(); r = fig.canvas.get_renderer(); inv = fig.transFigure.inverted()

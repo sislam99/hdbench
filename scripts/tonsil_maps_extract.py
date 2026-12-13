@@ -1,6 +1,7 @@
 """Tonsil: TF activity (ENACT +4 um cells, SuperSpot g2/g5) on the reference 8 um bins, for figure maps.
 
-python scripts/tonsil_maps_extract.py cluster/tonsil_wholeslide.yaml <out.parquet>
+Usage:
+    python scripts/tonsil_maps_extract.py cluster/tonsil_wholeslide.yaml <out.parquet>
 """
 import json
 import sys

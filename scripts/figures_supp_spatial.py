@@ -1,6 +1,7 @@
-"""Supplementary spatial figures: feature maps per segmentation method x graining, with ground truth.
+"""Supplementary spatial figures: feature maps per segmentation method x graining, with references.
 
-python scripts/figures_supp_spatial.py <out dir>
+Usage:
+    python scripts/figures_supp_spatial.py <out dir>
 """
 import os
 import sys

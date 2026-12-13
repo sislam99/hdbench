@@ -1,11 +1,4 @@
-"""Config-driven grid:  segmentation arms x metaspot arms x (TF head, domain head).
-
-Writes, for every arm,  <workdir>/<seg>/<unit>.h5ad  (units with obsm['tf_ulm'],
-obs['domain']) and a single  <workdir>/manifest.csv  with intrinsic QC numbers and
-per-step wall-clock seconds.  StarDist labels are cached once in <workdir>/_labels and
-shared by every bin2cell / ENACT arm.  Evaluation against references
-(Xenium/scRNA/pathology) is a separate, later step.
-"""
+"""Config-driven grid:  segmentation arms x metaspot arms x (TF head, domain head)."""
 from __future__ import annotations
 
 import time
