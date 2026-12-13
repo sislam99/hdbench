@@ -1,0 +1,18 @@
+# Whole-slide run in tiles.  Laptop: `python -m hdbench tiles configs/crc_wholeslide.yaml` (resumable),
+# then `python -m hdbench stitch configs/crc_wholeslide.yaml`.  Cluster: cluster/submit.sh.
+# Arms reduced to the informative ones from the 6-window benchmark (see Fig. 5 decision guide).
+workdir: runs/wholeslide
+seed: 0
+data:
+  path: ../crc_data/Visium_HD_Human_Colon_Cancer
+  image: ../crc_data/Visium_HD_Human_Colon_Cancer_tissue_image.btf
+  resolution: square_002um
+tiles: {size: 600, overlap: 40, min_tissue: 0.05}    # 1.2 mm cores + 80 um overlap
+segmentation_defaults: {mpp: 0.5, he_prob_thresh: 0.01, reuse_labels: true}
+segmentation_arms:
+  - {name: enact_area_exp4um, method: enact, assignment: weighted_by_area, expand_um: 4}
+  - {name: bin2cell, method: bin2cell}
+  - {name: grid8um, method: grid, bin_um: 8}
+metaspot: {methods: [spatial, superspot], gammas: [2, 5], k: 8, clustering: walktrap, morph_window_um: 10}
+tf:      {net: collectri, organism: human, min_n: 5}
+domains: {method: leiden, n_domains: 10, k: 15}

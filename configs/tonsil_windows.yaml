@@ -1,0 +1,29 @@
+# 10x Visium HD human tonsil (fresh frozen) with same-section immunofluorescence.
+# IF channels (OME order, mapped by correlation with RNA): 0 = CD45 (ATTO-647), 1 = aSMA (ATTO-590),
+# 2 = CD20 (ATTO-488), 3 = DAPI.  Nuclei for StarDist come from DAPI (2D_versatile_fluo).
+workdir: ../hd_tonsil_if/runs/windows
+seed: 0
+data:
+  path: ../hd_tonsil_if/Visium_HD_Human_Tonsil_Fresh_Frozen_IF
+  image: ../hd_tonsil_if/Visium_HD_Human_Tonsil_Fresh_Frozen_IF_tissue_image.tif
+  image_type: if
+  nuclear_channel: 3
+  if_channels: {CD45: 0, aSMA: 1, CD20: 2, DAPI: 3}
+  resolution: square_002um
+windows:          # 1.2 mm windows with the most IF-region diversity (follicle / interfollicular / aSMA / CD45-)
+  epithelium_follicles: {rows: [2550, 3150], cols: [0, 600]}
+  follicle_rich:        {rows: [1500, 2100], cols: [0, 600]}
+  interfollicular:      {rows: [1200, 1800], cols: [1650, 2250]}
+  mixed_center:         {rows: [1050, 1650], cols: [750, 1350]}
+segmentation_defaults: {mpp: 0.5, he_prob_thresh: 0.01, reuse_labels: true}
+segmentation_arms:
+  - {name: grid8um,     method: grid, bin_um: 8}
+  - {name: bin2cell,    method: bin2cell}
+  - {name: bin2cell_raw, method: bin2cell, destripe: false}
+  - {name: enact_naive, method: enact, assignment: naive}
+  - {name: enact_area,  method: enact, assignment: weighted_by_area}
+  - {name: enact_gene,  method: enact, assignment: weighted_by_gene}
+  - {name: enact_area_exp4um, method: enact, assignment: weighted_by_area, expand_um: 4}
+metaspot: {methods: [spatial, superspot, morph], gammas: [2, 5], k: 8, clustering: walktrap, morph_window_um: 10}
+tf:      {net: collectri, organism: human, min_n: 5}
+domains: {method: leiden, n_domains: 8, k: 15}

@@ -1,0 +1,29 @@
+# Four 1.2 mm windows chosen from 10x's own P2CRC annotations (Periphery / UnsupervisedL1)
+# so the benchmark spans the main tissue contexts of the slide.
+workdir: runs/windows
+seed: 0
+data:
+  path: ../crc_data/Visium_HD_Human_Colon_Cancer
+  image: ../crc_data/Visium_HD_Human_Colon_Cancer_tissue_image.btf
+  resolution: square_002um
+windows:
+  stroma_invasive: {rows: [1200, 1800], cols: [1200, 1800]}   # fibroblast-rich stroma, tumour edge (original crop)
+  tumor_core:      {rows: [300, 900],   cols: [2700, 3300]}   # ~80 % tumour
+  tumor_boundary:  {rows: [1500, 2100], cols: [600, 1200]}    # tumour / stroma interface
+  normal_mucosa:   {rows: [600, 1200],  cols: [1800, 2400]}   # normal epithelium + lymphoid
+  tumor_core_2:     {rows: [2100, 2700], cols: [1800, 2400]}  # second tumour-core replicate (~76 % tumour)
+  tumor_boundary_2: {rows: [600, 1200],  cols: [300, 900]}    # second tumour/stroma interface replicate
+  mucosa_stroma:    {rows: [150, 750],   cols: [1500, 2100]}  # pathologist: connective/epithelium/vessels/muscle
+  tumor_mucosa:     {rows: [1350, 1950], cols: [1800, 2400]}  # pathologist: epithelium/neoplasm/connective
+segmentation_defaults: {mpp: 0.5, he_prob_thresh: 0.01, reuse_labels: true}
+segmentation_arms:
+  - {name: grid8um,     method: grid, bin_um: 8}
+  - {name: bin2cell,    method: bin2cell}
+  - {name: bin2cell_raw, method: bin2cell, destripe: false}
+  - {name: enact_naive, method: enact, assignment: naive}
+  - {name: enact_area,  method: enact, assignment: weighted_by_area}
+  - {name: enact_gene,  method: enact, assignment: weighted_by_gene}
+  - {name: enact_area_exp4um, method: enact, assignment: weighted_by_area, expand_um: 4}
+metaspot: {methods: [spatial, superspot, morph], gammas: [2, 5], k: 8, clustering: walktrap, morph_window_um: 10}
+tf:      {net: collectri, organism: human, min_n: 5}
+domains: {method: leiden, n_domains: 8, k: 15}
