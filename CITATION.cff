@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use hdbench, please cite it as below."
+title: "hdbench: cell reconstruction, metaspots and downstream analysis for Visium HD"
+authors:
+  - family-names: Islam
+    given-names: Saiful
+    affiliation: "School of Medicine, University of Pittsburgh, Pittsburgh, PA, USA"
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/sislam99/hdbench"

@@ -1,0 +1,32 @@
+# environments and builds
+.venv/
+venv/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# data and results (large; produced by the pipeline)
+runs/
+data/
+*.h5ad
+*.h5
+*.btf
+*.tif
+*.tiff
+*.npz
+*.parquet
+# manuscript working files (kept out of the code repository)
+/paper/
+# local-only material (legacy scripts, development notes, scratch)
+/_local/
+scratch/
+*.log
+.env
+.env.*
+*credentials*
+# documents, archives and generated figures outside docs/
+*.docx
+*.zip
+/submission/

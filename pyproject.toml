@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hdbench"
+version = "0.2.0"
+description = "Visium HD: bins -> cells -> metaspots -> TF activity, spatial domains and ligand-receptor, with a benchmark to choose each step"
+requires-python = ">=3.10,<3.13"
+dependencies = ["numpy", "scipy", "pandas", "scikit-learn", "anndata", "pyyaml"]
+
+[project.optional-dependencies]
+segment = ["bin2cell", "scanpy", "scikit-image", "opencv-python-headless"]   # + stardist/tensorflow via bin2cell
+graph   = ["igraph", "leidenalg"]
+tf      = ["decoupler"]                  # only for CollecTRI download / cross-check
+lr      = ["liana"]                      # ligand-receptor resource (consensus)
+io      = ["h5py", "pyarrow", "tifffile", "zarr", "imagecodecs"]   # windowed reader for large BTF/h5
+enact   = ["enact-SO"]                   # official ENACT, cross-validation only
+all     = ["bin2cell", "scanpy", "scikit-image", "opencv-python-headless", "igraph", "leidenalg", "decoupler",
+           "liana", "h5py", "pyarrow", "tifffile", "zarr", "imagecodecs", "matplotlib"]
+test    = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["hdbench*"]
+
+[project.scripts]
+hdbench = "hdbench.__main__:main"
